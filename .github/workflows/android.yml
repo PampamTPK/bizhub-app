@@ -31,8 +31,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
@@ -65,7 +63,7 @@ jobs:
             keytool -genkeypair -keystore ks.jks -alias temp -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=BizHub temp" >/dev/null
           fi
-          BT=$(ls -d $ANDROID_SDK_ROOT/build-tools/* | sort -V | tail -1)
+          BT=$(ls -d ${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/* | sort -V | tail -1)
           IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/zipalign" -f -p 4 "$IN" aligned.apk
           "$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "BizHub-$VERSION_NAME.apk" aligned.apk
