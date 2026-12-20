@@ -31,13 +31,34 @@
 | `ANDROID_KEYSTORE_PASSWORD` | รหัสผ่าน keystore |
 | `ANDROID_KEY_ALIAS` | ชื่อ alias ของ key |
 
-## ติดตั้งบน iPhone / iPad (PWA)
+## เผยแพร่ PWA ด้วย Cloudflare Pages + จำกัดคนใช้ด้วย Cloudflare Access
 
-1. เปิดลิงก์ GitHub Pages ของ repo นี้ด้วย **Safari**
-2. กดปุ่มแชร์ ⬆️ → **เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)**
-3. เปิดจากไอคอน BizHub บนหน้าจอโฮม ใช้งานแบบออฟไลน์ได้
+repo ยังเป็น private ได้ และเฉพาะอีเมลที่อนุญาตเท่านั้นที่เปิดแอพได้ (แพ็กเกจฟรีได้สูงสุด 50 คน)
+
+**1. เอาแอพขึ้น Cloudflare Pages** (ทำครั้งเดียว ต่อไป push แล้วอัปเดตเอง)
+1. สมัคร/ล็อกอิน dash.cloudflare.com
+2. Workers & Pages → Create → แท็บ **Pages** → Import an existing Git repository / Connect to Git
+3. เชื่อม GitHub โดยเลือกให้เข้าถึงเฉพาะ repo `bizhub-app`
+4. ตั้งค่า build: Framework preset = **None**, Build command = *(เว้นว่าง)*, Build output directory = **`www`**
+5. กด Save and Deploy จะได้ลิงก์ประมาณ `https://bizhub-app.pages.dev`
+
+**2. ล็อกให้เฉพาะคนที่อนุญาต (Cloudflare Access)**
+1. ในแดชบอร์ดไปที่ **Zero Trust** → ตั้งชื่อทีม → เลือกแพ็กเกจ **Free** (อาจขอข้อมูลบัตร แต่ไม่คิดเงินถ้าไม่เกิน 50 คน)
+2. Access → Applications → Add an application → **Self-hosted**
+3. Application domain: ใส่ `bizhub-app.pages.dev` และเพิ่มอีกบรรทัด `*.bizhub-app.pages.dev` (กันลิงก์ preview)
+4. Session duration: **1 month** (จะได้ไม่ต้องล็อกอินบ่อย)
+5. Policy: Action = **Allow** → Include → **Emails** → ใส่อีเมลของคนที่ให้ใช้ (รวมของตัวเอง)
+6. Login methods: ใช้ **One-time PIN** (ค่าเริ่มต้น) → Save
+
+เพิ่ม/ลบคนภายหลังได้ที่ Access → Applications → BizHub → Policies
+
+**3. ติดตั้งบน iPhone / iPad**
+1. เปิดลิงก์ด้วย **Safari** → ใส่อีเมล → ใส่รหัส 6 หลักที่ส่งไปทางอีเมล
+2. กดปุ่มแชร์ ⬆️ → **เพิ่มไปยังหน้าจอโฮม**
+3. เปิดจากไอคอน ครั้งแรกอาจต้องใส่อีเมลและรหัสอีกรอบ (iOS แยกที่เก็บของแอพหน้าจอโฮมกับ Safari)
 
 ข้อจำกัดบน iOS: ไม่มีแจ้งเตือนกำหนดจ่าย (ดูตัวเลขสีแดงบนแท็บ 📅 แทน) และถ้าไม่ได้เปิดแอพนานหลายสัปดาห์ iOS อาจล้างข้อมูล จึงควรสำรองข้อมูลสม่ำเสมอ
+ข้อมูลของแต่ละคนอยู่ในเครื่องของคนนั้น ไม่เห็นข้อมูลกันและกัน
 
 ## โครงสร้างโปรเจกต์
 
@@ -47,7 +68,8 @@ www/                 แอพทั้งหมด (HTML/CSS/JS ไม่ต้
   sw.js              service worker สำหรับใช้ออฟไลน์ (แก้ VERSION ทุกครั้งที่อัปเดตไฟล์)
 assets/              ไอคอน/สแปลช สำหรับ Android
 capacitor.config.json
-.github/workflows/   android.yml (สร้าง APK), pages.yml (เผยแพร่ PWA)
+.github/workflows/   android.yml (สร้าง APK)
+  _headers           ตั้งค่า cache สำหรับ Cloudflare Pages
 ```
 
 ทดลองบนคอมพิวเตอร์: `npm run serve` แล้วเปิด http://localhost:8080
