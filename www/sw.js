@@ -1,9 +1,9 @@
 // Offline cache. Bump VERSION whenever files in www/ change.
-const VERSION = 'bizhub-v1.0.0';
+const VERSION = 'bizhub-v1.0.1';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
@@ -13,6 +13,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then((r) => {
-    const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); return r;
+    // Only cache real app files: never a login redirect (e.g. Cloudflare Access) or an error page.
+    if (r.ok && r.type === 'basic' && !r.redirected) {
+      const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy));
+    }
+    return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));
 });
