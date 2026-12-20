@@ -1,0 +1,9 @@
+{
+  "appId": "com.pampam.bizhub",
+  "appName": "BizHub",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#0f766e" }
+  }
+}

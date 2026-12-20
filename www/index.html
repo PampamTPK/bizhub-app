@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>BizHub</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="แอพสรุปเงิน กำหนดจ่าย และยืม-คืน ของทุกธุรกิจในหน้าเดียว">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BizHub">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" hidden aria-label="ย้อนกลับ">‹</button>
+    <h1 id="title">BizHub</h1>
+    <span class="spacer"></span>
+    <span id="topAction"></span>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="tabbar">
+    <a href="#/" data-tab="home"><span class="ti">🏠</span><span>หน้าแรก</span></a>
+    <a href="#/dues" data-tab="dues"><span class="ti">📅<b class="badge" id="dueBadge" hidden></b></span><span>กำหนดจ่าย</span></a>
+    <button class="fab" id="fab" aria-label="บันทึกด่วน">＋</button>
+    <a href="#/loans" data-tab="loans"><span class="ti">🔁</span><span>ยืม-คืน</span></a>
+    <a href="#/settings" data-tab="settings"><span class="ti">⚙️</span><span>ตั้งค่า</span></a>
+  </nav>
+
+  <div id="sheetWrap" class="sheet-wrap" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
